@@ -1,0 +1,96 @@
+/* Reelwright design tokens.
+ *
+ * Concept: page and stage. Writing happens on a light sheet (the script page), viewing
+ * happens in the dark (the stage), and the controls sit on neutral booth grey so the
+ * colours of the video are the only strong colours on screen. One marker yellow for
+ * "do this", one tally red for "on air" (exporting, publishing) and for errors.
+ */
+
+@font-face {
+  font-family: "Archivo";
+  src: url("../fonts/archivo-latin-wdth-normal.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: block;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Archivo";
+  src: url("../fonts/archivo-latin-ext-wdth-normal.woff2") format("woff2-variations");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: block;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Courier Prime";
+  src: url("../fonts/courier-prime-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: "Courier Prime";
+  src: url("../fonts/courier-prime-latin-400-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: block;
+}
+@font-face {
+  font-family: "Courier Prime";
+  src: url("../fonts/courier-prime-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-display: block;
+}
+
+:root {
+  /* booth: the neutral surround */
+  --booth: #24272c;
+  --booth-2: #2c3036;
+  --booth-3: #363b43;
+  --booth-4: #424852;
+  --line: #454b55;
+  --line-soft: #363b43;
+  --text: #eceef0;
+  --text-2: #b0b7c1;
+  --text-3: #858d99;
+
+  /* stage: where the picture lives */
+  --stage: #0e0f11;
+  --stage-2: #16181b;
+
+  /* page: the script sheet */
+  --page: #f0f1ed;
+  --page-2: #e5e7e1;
+  --page-line: #cdd0c8;
+  --ink: #16181b;
+  --ink-2: #555b63;
+  --ink-3: #868c93;
+
+  /* signals */
+  --marker: #ffcf33;
+  --marker-hi: #ffdc66;
+  --marker-ink: #1c1700;
+  --tally: #ff4b3a;
+  --ok: #5ccb8d;
+
+  --font-ui: "Archivo", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-script: "Courier Prime", "Courier New", ui-monospace, monospace;
+
+  /* type scale */
+  --t-11: 11px;
+  --t-12: 12px;
+  --t-13: 13px;
+  --t-14: 14px;
+  --t-16: 16px;
+  --t-18: 18px;
+  --t-21: 21px;
+  --t-28: 28px;
+  --t-44: 44px;
+
+  --r-1: 2px;   /* controls */
+  --r-2: 5px;   /* panels, menus */
+  --r-frame: 26px; /* the picture frame only */
+
+  --rail-w: 76px;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}

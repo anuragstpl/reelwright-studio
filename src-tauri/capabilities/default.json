@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "The Studio window. Dialogs and link opening are done from Rust, so no plugin permissions are granted to the page.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

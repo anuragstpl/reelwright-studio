@@ -1,0 +1,10 @@
+/target
+**/gen/schemas
+.DS_Store
+*.log
+/the-new-player.mp4
+/packs/explainer-video/
+run.log
+/reelwright-studio.zip
+/src-tauri/gen/schemas/
+__pycache__/

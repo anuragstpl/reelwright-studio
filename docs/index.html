@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reelwright Studio: write the brief, Claude makes the short</title>
+<meta name="description" content="A desktop studio, written in Rust, that turns a short brief into a finished vertical video: script, animated scene, voice-over and MP4.">
+<meta property="og:title" content="Reelwright Studio">
+<meta property="og:description" content="Write the brief. Claude makes the short. Open source, runs on your own computer.">
+<meta property="og:image" content="studio.jpg">
+<style>
+@font-face { font-family: Anton; src: url(fonts/anton-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: Archivo; src: url(fonts/archivo-latin-wdth-normal.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Courier Prime"; src: url(fonts/courier-prime-latin-400-normal.woff2) format("woff2"); font-display: swap; }
+:root { --paper: #efece4; --paper-line: #cfcabd; --ink: #17181c; --stage: #0f1114; --booth: #22252b; --line: #353941; --text: #eef0f2; --dim: #a3a9b3; --cue: #ffcf33; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--stage); color: var(--text); font: 17px/1.55 Archivo, system-ui, sans-serif; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--cue); outline-offset: 3px; }
+h1, h2 { font-family: Anton, Impact, sans-serif; font-weight: 400; line-height: 1.02; margin: 0; letter-spacing: 0.01em; }
+h1 { font-size: clamp(44px, 6.2vw, 92px); }
+h2 { font-size: clamp(32px, 3.6vw, 52px); }
+p { margin: 0; max-width: 62ch; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
+.btn { display: inline-block; padding: 14px 22px; border-radius: 8px; font-weight: 700; text-decoration: none; border: 2px solid var(--ink); }
+.btn.go { background: var(--ink); color: var(--paper); }
+.btn:hover { transform: translateY(-1px); }
+
+/* The page and the stage: the brief on paper, the short it becomes on the dark side. */
+.top { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); min-height: 92vh; }
+.paper { background: var(--paper); color: var(--ink); padding: 34px clamp(24px, 5vw, 76px) 56px; display: flex; flex-direction: column; }
+.mark { display: flex; align-items: center; gap: 12px; font-weight: 800; }
+.mark i { width: 30px; height: 36px; background: var(--cue); border: 2px solid var(--ink); border-radius: 5px 12px 5px 5px; display: block; }
+.paper h1 { margin-top: auto; padding-top: 48px; }
+.paper .say { margin: 22px 0 30px; font-size: 20px; }
+.brief { font: 16px/1.7 "Courier Prime", "Courier New", monospace; border-top: 2px solid var(--ink); margin-top: 44px; padding-top: 18px; }
+.brief div { display: grid; grid-template-columns: 110px 1fr; gap: 14px; border-bottom: 1px solid var(--paper-line); padding: 7px 0; }
+.brief dt { color: #6f6a5c; }
+.brief dd { margin: 0; }
+.brief small { display: block; margin-top: 12px; font: 14px/1.5 Archivo, sans-serif; color: #5d584c; }
+.stage { display: grid; place-items: center; padding: 40px 24px; background: radial-gradient(60% 50% at 50% 45%, #23262d, var(--stage)); }
+.phone { width: min(360px, 74vw); aspect-ratio: 9 / 16; border-radius: 34px; overflow: hidden; border: 2px solid var(--line); background: #000; box-shadow: 0 40px 90px rgba(0, 0, 0, 0.55); }
+.phone video, .clip video { width: 100%; height: 100%; display: block; object-fit: cover; background: #000; }
+.stage figcaption { margin-top: 18px; color: var(--dim); font-size: 15px; text-align: center; max-width: 36ch; }
+
+section { padding: 92px 0; }
+section > .wrap > p.lede { color: var(--dim); margin-top: 16px; font-size: 19px; }
+.steps { list-style: none; margin: 44px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; border-top: 2px solid var(--cue); counter-reset: step; }
+.steps li { padding: 22px 20px 0 0; counter-increment: step; }
+.steps li::before { content: counter(step); font: 400 40px/1 Anton, sans-serif; color: var(--cue); display: block; margin-bottom: 12px; }
+.steps b { display: block; font-size: 19px; margin-bottom: 6px; }
+.steps span { color: var(--dim); font-size: 15.5px; }
+
+.strip { display: flex; gap: 14px; overflow-x: auto; padding: 44px 28px 22px; scroll-snap-type: x proximity; scrollbar-color: var(--line) transparent; }
+.strip img { height: 380px; aspect-ratio: 9 / 16; border-radius: 16px; scroll-snap-align: start; border: 1px solid var(--line); flex: none; }
+.booth { background: var(--booth); }
+.clips { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 26px; margin-top: 44px; }
+.clip { margin: 0; }
+.clip div { aspect-ratio: 9 / 16; border-radius: 20px; overflow: hidden; border: 1px solid var(--line); }
+.clip figcaption { margin-top: 12px; font-size: 15px; color: var(--dim); }
+.clip figcaption b { color: var(--text); display: block; font-size: 16.5px; }
+
+.plain { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; margin-top: 40px; }
+.plain h3 { font-size: 19px; margin: 0 0 12px; }
+.plain ul { margin: 0; padding-left: 20px; color: var(--dim); }
+.plain li { margin-bottom: 10px; }
+.plain li b { color: var(--text); font-weight: 600; }
+.shot { margin-top: 56px; border-radius: 14px; border: 1px solid var(--line); width: 100%; height: auto; display: block; }
+
+.run { background: var(--paper); color: var(--ink); }
+.run p.lede { color: #4b473d !important; }
+pre { font: 15.5px/1.7 "Courier Prime", "Courier New", monospace; background: var(--ink); color: var(--paper); padding: 22px 24px; border-radius: 10px; overflow-x: auto; margin: 30px 0 26px; max-width: 760px; }
+footer { padding: 40px 0 60px; color: var(--dim); font-size: 14.5px; }
+footer p { max-width: 90ch; margin-bottom: 8px; }
+
+@media (max-width: 900px) {
+  .top { grid-template-columns: 1fr; min-height: 0; }
+  .paper h1 { padding-top: 56px; }
+  .steps { grid-template-columns: 1fr 1fr; row-gap: 26px; }
+  .plain { grid-template-columns: 1fr; gap: 34px; }
+  .strip img { height: 300px; }
+  section { padding: 64px 0; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn:hover { transform: none; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="paper">
+    <div class="mark"><i aria-hidden="true"></i>Reelwright Studio</div>
+    <h1>Write the brief. Claude makes the short.</h1>
+    <p class="say">A desktop studio, written in Rust, that turns a few lines into a finished vertical video: the script, an animated scene, a voice-over and the MP4. It runs on your own computer, with your own keys.</p>
+    <p>
+      <a class="btn go" href="https://github.com/anuragstpl/reelwright-studio">Get the code on GitHub</a>
+      <a class="btn" href="#made" style="margin-left:10px">Watch what it made</a>
+    </p>
+    <dl class="brief" aria-label="The brief that made the video on this page">
+      <div><dt>Topic</dt><dd>A grandmother who hid that she was an athlete, and won a gold medal</dd></div>
+      <div><dt>Style</dt><dd>Cartoon story</dd></div>
+      <div><dt>Length</dt><dd>45 s</dd></div>
+      <small>That is the whole brief behind the video on the right. Claude wrote the 13-beat script and every line of the scene.</small>
+    </dl>
+  </div>
+  <figure class="stage" style="margin:0">
+    <div>
+      <div class="phone"><video src="media/grandmas-golden-secret.mp4" poster="media/grandmas-golden-secret.jpg" autoplay muted loop playsinline controls></video></div>
+      <figcaption>"Grandma's Golden Secret", exported from the Studio exactly as shown. Turn the sound on for the voice.</figcaption>
+    </div>
+  </figure>
+</header>
+
+<section>
+  <div class="wrap">
+    <h2>From a brief to an MP4</h2>
+    <p class="lede">Each step is yours to edit before the next one runs.</p>
+    <ol class="steps">
+      <li><b>Brief</b><span>Topic, audience, tone, language and length. A sentence is enough.</span></li>
+      <li><b>Script</b><span>Claude writes it beat by beat: what is on screen, what is said, what is drawn.</span></li>
+      <li><b>Scene</b><span>Claude writes the animation as code in the style you picked. The Studio plays it at once.</span></li>
+      <li><b>Voice</b><span>Listen to voices by language, pick one, and the beats stretch to fit the speech.</span></li>
+      <li><b>Export</b><span>A 1080 x 1920 MP4 through ffmpeg, with titles and captions drafted for posting.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="booth" style="padding-bottom:70px">
+  <div class="wrap">
+    <h2>31 styles you can play before you choose</h2>
+    <p class="lede">Every built-in style is a skill, a page of instructions Claude follows, and comes with a sample you can open, edit and export. Kinetic type, whiteboard, chat story, quiz, clay, pixel arcade, blocky avatars and more.</p>
+  </div>
+  <div class="strip" tabindex="0" aria-label="One frame from each built-in style">
+    <img src="media/posters/style-cartoon-story.jpg" alt="Cartoon story" loading="lazy"><img src="media/posters/style-kinetic-type.jpg" alt="Kinetic type" loading="lazy"><img src="media/posters/style-clay-story.jpg" alt="Clay story" loading="lazy"><img src="media/posters/style-pixel-arcade.jpg" alt="Pixel arcade" loading="lazy"><img src="media/posters/style-avatar-story.jpg" alt="Blocky avatar story" loading="lazy"><img src="media/posters/style-whiteboard.jpg" alt="Whiteboard" loading="lazy"><img src="media/posters/style-chat-story.jpg" alt="Chat story" loading="lazy"><img src="media/posters/style-quiz-challenge.jpg" alt="Quiz challenge" loading="lazy"><img src="media/posters/style-comic-panels.jpg" alt="Comic panels" loading="lazy"><img src="media/posters/style-stick-figure.jpg" alt="Stick figure" loading="lazy"><img src="media/posters/style-map-journey.jpg" alt="Map journey" loading="lazy"><img src="media/posters/style-ranking-bars.jpg" alt="Ranking bars" loading="lazy"><img src="media/posters/style-blocky-world.jpg" alt="Blocky world" loading="lazy"><img src="media/posters/style-news-flash.jpg" alt="News flash" loading="lazy"><img src="media/posters/style-paper-cutout.jpg" alt="Paper cutout" loading="lazy"><img src="media/posters/style-satisfying-loop.jpg" alt="Satisfying loop" loading="lazy"><img src="media/posters/style-flashcards.jpg" alt="Flashcards" loading="lazy"><img src="media/posters/style-code-terminal.jpg" alt="Code terminal" loading="lazy"><img src="media/posters/style-versus.jpg" alt="Versus" loading="lazy"><img src="media/posters/style-timeline.jpg" alt="Timeline" loading="lazy">
+  </div>
+  <div class="wrap"><p class="lede" style="font-size:16px">Also in the box: 132 written style guides adapted from the open-source explainer-video project. Add your own skills from a folder, a zip or a GitHub repository.</p></div>
+</section>
+
+<section id="made">
+  <div class="wrap">
+    <h2>Made with it</h2>
+    <p class="lede">Nothing here was touched up afterwards. The first was built by Claude from the brief at the top; the rest are samples that ship with the app.</p>
+    <div class="clips">
+      <figure class="clip"><div><video src="media/grandmas-golden-secret.mp4" poster="media/grandmas-golden-secret.jpg" controls preload="none" playsinline></video></div><figcaption><b>Grandma's Golden Secret</b>Written and animated by Claude. Cartoon story, 45 s, with voice.</figcaption></figure>
+      <figure class="clip"><div><video src="media/the-new-player.mp4" poster="media/the-new-player.jpg" controls preload="none" playsinline></video></div><figcaption><b>The new player</b>Bundled sample. Blocky avatar story, spoken by a Windows voice.</figcaption></figure>
+      <figure class="clip"><div><video src="media/clay-story.mp4" poster="media/clay-story.jpg" controls preload="none" playsinline></video></div><figcaption><b>Two jars</b>Bundled sample. Clay story, moved like stop motion.</figcaption></figure>
+      <figure class="clip"><div><video src="media/pixel-arcade.mp4" poster="media/pixel-arcade.jpg" controls preload="none" playsinline></video></div><figcaption><b>Level 1: Monday</b>Bundled sample. Pixel arcade.</figcaption></figure>
+      <figure class="clip"><div><video src="media/kinetic-type.mp4" poster="media/kinetic-type.jpg" controls preload="none" playsinline></video></div><figcaption><b>Done beats perfect</b>Bundled sample. Kinetic type.</figcaption></figure>
+      <figure class="clip"><div><video src="media/quiz-challenge.mp4" poster="media/quiz-challenge.jpg" controls preload="none" playsinline></video></div><figcaption><b>Quiz challenge</b>Bundled sample. A question, a timer, the answer.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="booth">
+  <div class="wrap">
+    <h2>What it is, plainly</h2>
+    <div class="plain">
+      <div>
+        <h3>It does</h3>
+        <ul>
+          <li><b>Draw every frame itself.</b> A scene is one JavaScript file run in a sandbox, the same picture for the same moment every time.</li>
+          <li><b>Speak.</b> Your computer's own voices with no key, or ElevenLabs and Azure Speech with yours.</li>
+          <li><b>Let you change anything.</b> Edit the script, ask Claude for a change, or open the code.</li>
+          <li><b>Keep your work local.</b> Projects stay on your disk; keys go in the system credential store.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>It does not, yet</h3>
+        <ul>
+          <li><b>Use video footage.</b> Scenes are drawn, and pictures you add are stills. No talking heads or gameplay.</li>
+          <li><b>Work without a Claude key.</b> Samples play without one; new shorts need your own Anthropic API key.</li>
+          <li><b>Promise posting.</b> Upload to YouTube, TikTok and Instagram is built against their documentation and tested with stand-ins, not yet against the live services.</li>
+          <li><b>Install with one click.</b> You build it from source. Checked on Windows 11 and Linux; macOS is untested.</li>
+        </ul>
+      </div>
+    </div>
+    <img class="shot" src="studio.jpg" alt="The Studio: the brief and script on the left, the stage in the middle, scene, sound, export and publish on the right" loading="lazy">
+  </div>
+</section>
+
+<section class="run">
+  <div class="wrap">
+    <h2>Run it</h2>
+    <p class="lede">You need Rust and ffmpeg. On Windows, double-click run.cmd instead of the last line.</p>
+<pre>git clone https://github.com/anuragstpl/reelwright-studio
+cd reelwright-studio
+cargo run -p reelwright</pre>
+    <p><a class="btn go" href="https://github.com/anuragstpl/reelwright-studio">Open the repository</a></p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>Reelwright Studio is open source under the MIT licence. "Reelwright" is a working name.</p>
+    <p>The explainer-video style guides are adapted from doorlessai/explainer-video (MIT, copyright 2026 Crazy Mei). Fonts are used under the SIL Open Font Licence. Reelwright Studio is not affiliated with Anthropic, YouTube, TikTok, Instagram, ElevenLabs or Microsoft.</p>
+  </div>
+</footer>
+</body>
+</html>

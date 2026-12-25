@@ -1,0 +1,34 @@
+[package]
+name = "reelwright-core"
+description = "Engine for Reelwright Studio: skills, Claude client, generation, rendering and publishing."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+thiserror = "2"
+reqwest = { version = "0.13", default-features = false, features = ["native-tls", "json", "stream", "form", "query", "gzip", "http2", "charset", "system-proxy"] }
+futures-util = "0.3"
+tokio-util = { version = "0.7", features = ["io"] }
+bytes = "1"
+flate2 = "1"
+tar = "0.4"
+sha2 = "0.10"
+base64 = "0.22"
+hex = "0.4"
+rand = "0.9"
+url = "2"
+keyring = { version = "3.6", features = ["apple-native", "windows-native", "sync-secret-service", "crypto-rust"] }
+zip = { version = "9.10", default-features = false, features = ["deflate-flate2"] }
+
+[target.'cfg(windows)'.dependencies]
+# The speech synthesizer built into Windows (voice/system.rs).
+windows = { version = "0.62", features = ["Foundation", "Media_Core", "Media_SpeechSynthesis", "Storage_Streams"] }
+
+[dev-dependencies]
+wiremock = "0.6"
+tempfile = "3"
