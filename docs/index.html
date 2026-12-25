@@ -26,6 +26,7 @@ p { margin: 0; max-width: 62ch; }
 .btn { display: inline-block; padding: 14px 22px; border-radius: 8px; font-weight: 700; text-decoration: none; border: 2px solid var(--ink); }
 .btn.go { background: var(--ink); color: var(--paper); }
 .btn:hover { transform: translateY(-1px); }
+.cta { display: flex; flex-wrap: wrap; gap: 10px; }
 
 /* The page and the stage: the brief on paper, the short it becomes on the dark side. */
 .top { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); min-height: 92vh; }
@@ -92,9 +93,9 @@ footer p { max-width: 90ch; margin-bottom: 8px; }
     <div class="mark"><i aria-hidden="true"></i>Reelwright Studio</div>
     <h1>Write the brief. Claude makes the short.</h1>
     <p class="say">A desktop studio, written in Rust, that turns a few lines into a finished vertical video: the script, an animated scene, a voice-over and the MP4. It runs on your own computer, with your own keys.</p>
-    <p>
+    <p class="cta">
       <a class="btn go" href="https://github.com/anuragstpl/reelwright-studio">Get the code on GitHub</a>
-      <a class="btn" href="#made" style="margin-left:10px">Watch what it made</a>
+      <a class="btn" href="#made">Watch what it made</a>
     </p>
     <dl class="brief" aria-label="The brief that made the video on this page">
       <div><dt>Topic</dt><dd>A grandmother who hid that she was an athlete, and won a gold medal</dd></div>
